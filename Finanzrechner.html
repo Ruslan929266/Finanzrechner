@@ -1116,6 +1116,7 @@
 
         <section data-v="bil">
           <h2>Erfolgsrechnung</h2>
+          <div class="chips" id="ermc"></div>
           <div id="er"></div>
         </section>
       </main>
@@ -1464,7 +1465,7 @@
             gew >= 0 ? "ok" : "bad",
           ) +
           '</div><div class="tw"><table class="kf">' +
-          eh +
+          (S.ermode == "m" ? mehrstufig(sp) : eh) +
           "</table></div>";
         /* Bilanz */
         function nm(k) {
@@ -1579,6 +1580,12 @@
               fmt(diff) +
               " CHF. Prüfe, ob die Anfangsbestände gegen 9100 gebucht sind.") +
           "</p>";
+        $("ermc").innerHTML =
+          '<button class="chip' +
+          (S.ermode != "m" ? " on" : "") +
+          '" data-e="1">Einstufig</button><button class="chip' +
+          (S.ermode == "m" ? " on" : "") +
+          '" data-e="m">Mehrstufig</button>';
         hbRender(ST, END);
         var fe = document.activeElement;
         if (!(fe && fe.dataset && fe.dataset.ab)) kliste();
@@ -2752,6 +2759,100 @@
         buildEditor();
         renderThemes();
       }
+      function grpOf(k) {
+        var nr = k[0],
+          d = nr.charAt(0);
+        if (/^\d/.test(nr)) {
+          if (d == "3" || d == "4" || d == "5" || d == "7" || d == "8")
+            return d;
+          if (d == "6") {
+            var p = nr.slice(0, 2);
+            return p == "68" ? "68" : p == "69" ? "69" : "60";
+          }
+        }
+        return side(k[2]) == "E" ? "3" : "60";
+      }
+      function mehrstufig(sp) {
+        var G = {};
+        KONTEN.forEach(function (k) {
+          var s = side(k[2]),
+            v = sp[k[0]];
+          if ((s != "E" && s != "W") || nz(v)) return;
+          var g = grpOf(k);
+          (G[g] = G[g] || []).push({ n: esc(name(k[0])), v: -v });
+        });
+        var st = [
+          { t: "Betrieblicher Ertrag", g: "3" },
+          {
+            t: "Aufwand für Material, Handelswaren und Dienstleistungen",
+            g: "4",
+          },
+          { r: "Bruttoergebnis 1" },
+          { t: "Personalaufwand", g: "5" },
+          { r: "Bruttoergebnis 2" },
+          { t: "Übriger betrieblicher Aufwand", g: "60" },
+          { r: "Betriebsergebnis vor Abschreibungen (EBITDA)" },
+          { t: "Abschreibungen und Wertberichtigungen", g: "68" },
+          { r: "Betriebsergebnis vor Zinsen und Steuern (EBIT)" },
+          { t: "Finanzergebnis", g: "69" },
+          { r: "Betriebsergebnis" },
+          { t: "Betrieblicher Nebenerfolg", g: "7" },
+          { t: "Betriebsfremder und ausserordentlicher Erfolg", g: "8" },
+          { r: "fin" },
+        ];
+        var fa = S.firma ? " " + esc(S.firma) : "",
+          run = 0,
+          h =
+            '<tr><th class="ttl" colspan="3">Erfolgsrechnung' +
+            fa +
+            " für " +
+            esc(S.m ? MN[S.m - 1] + " " + S.y : String(S.y)) +
+            " (mehrstufig)</th></tr>";
+        st.forEach(function (x) {
+          if (x.r) {
+            h +=
+              '<tr><td class="bd">' +
+              (x.r == "fin"
+                ? run >= 0
+                  ? "Jahresgewinn"
+                  : "Jahresverlust"
+                : x.r) +
+              '</td><td></td><td class="n dbl">' +
+              fmt(run) +
+              "</td></tr>";
+            return;
+          }
+          var it = G[x.g] || [];
+          if (!it.length) return;
+          h += '<tr><td colspan="3" class="band">' + x.t + "</td></tr>";
+          var sum = 0;
+          it.forEach(function (y) {
+            sum += y.v;
+          });
+          it.forEach(function (y, i) {
+            var last = i == it.length - 1;
+            h +=
+              "<tr><td>" +
+              y.n +
+              '</td><td class="n' +
+              (last ? " ul" : "") +
+              '">' +
+              fmt(y.v) +
+              '</td><td class="n">' +
+              (last ? fmt(sum) : "") +
+              "</td></tr>";
+          });
+          run += sum;
+        });
+        return h;
+      }
+      $("ermc").onclick = function (e) {
+        var v = e.target.dataset.e;
+        if (v) {
+          S.ermode = v;
+          render();
+        }
+      };
       var exSet = 0;
       function exFill(mo) {
         var ys = S.years
