@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de-CH">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -8,7 +8,7 @@
     <title>Finanzrechner</title>
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" />
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <script
       defer
       src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -797,11 +797,352 @@
         cursor: pointer;
       }
     </style>
+    <style id="redesign">
+      /* Redesign: Fundcy-Stil – grosse weisse Karten, grüne Palette, feste Seitenleiste */
+      body {
+        max-width: none;
+        padding: 20px 24px 40px 280px;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        letter-spacing: -0.005em;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .app {
+        padding-left: 0;
+      }
+      h1 {
+        font-size: 1.9rem;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        margin: 4px 0 2px;
+      }
+      h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 14px;
+      }
+      .sub {
+        color: var(--mute);
+      }
+      section {
+        border: 0;
+        border-radius: 22px;
+        padding: 24px 26px;
+        margin-bottom: 20px;
+        box-shadow:
+          0 1px 2px rgba(20, 40, 30, 0.04),
+          0 6px 24px rgba(20, 40, 30, 0.04);
+      }
+      :root[data-theme="dark"] section,
+      :root:not([data-theme="light"]) section {
+      }
+      input,
+      select {
+        border-radius: 12px;
+        background: var(--bg);
+        border-color: transparent;
+        padding: 9px 12px;
+      }
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--acc);
+        border-color: transparent;
+      }
+      button {
+        border-radius: 999px;
+        padding: 8px 16px;
+        background: var(--bg);
+        border-color: transparent;
+        font-weight: 500;
+      }
+      button:hover {
+        border-color: var(--acc);
+      }
+      button.pri {
+        background: var(--acc);
+        border-color: var(--acc);
+        font-weight: 600;
+      }
+      button.lnk {
+        color: var(--bad);
+      }
+      .ib {
+        border-radius: 50%;
+      }
+
+      /* Seitenleiste */
+      #nav {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        bottom: 20px;
+        width: 236px;
+        height: auto;
+        border-radius: 22px;
+        border: 0;
+        padding: 20px 14px;
+        gap: 2px;
+        overflow: auto;
+        box-shadow:
+          0 1px 2px rgba(20, 40, 30, 0.04),
+          0 6px 24px rgba(20, 40, 30, 0.04);
+        z-index: 20;
+      }
+      #nav:hover,
+      #nav:focus-within {
+        width: 236px;
+        box-shadow:
+          0 1px 2px rgba(20, 40, 30, 0.04),
+          0 6px 24px rgba(20, 40, 30, 0.04);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 8px 18px;
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: -0.03em;
+      }
+      .brand i {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #aee033;
+        display: grid;
+        place-items: center;
+        color: #1c3a2c;
+        font-style: normal;
+        font-size: 1rem;
+      }
+      .navlab {
+        margin: 18px 8px 6px;
+        font-size: 0.78rem;
+        color: var(--mute);
+      }
+      .nb {
+        border-radius: 12px;
+        padding: 9px 10px;
+        color: var(--ink);
+        font-weight: 500;
+        font-size: 0.92rem;
+        border: 0;
+        background: none;
+      }
+      .nb:hover {
+        background: var(--bg);
+        border: 0;
+      }
+      .nb.on {
+        background: var(--bg);
+        color: var(--ink) !important;
+        font-weight: 600;
+      }
+      .nb .ic {
+        flex: 0 0 26px;
+        height: 26px;
+        line-height: 26px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        color: var(--mute);
+      }
+      .nb.on .ic {
+        background: #aee033;
+        color: #1c3a2c;
+      }
+      .nb .lb {
+        opacity: 1;
+      }
+
+      #nav .nb.on {
+        color: var(--ink) !important;
+      }
+      #nav .nb.on .ic {
+        color: #1c3a2c;
+      }
+      #nav .nb,
+      #nav .nb .lb {
+        white-space: normal;
+        text-align: left;
+        line-height: 1.25;
+      }
+      /* Kennzahlen-Kacheln */
+      .tiles {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .tl {
+        background: var(--bg);
+        border: 0;
+        border-radius: 18px;
+        padding: 18px 20px;
+      }
+      .tl span {
+        font-weight: 500;
+        font-size: 0.85rem;
+      }
+      .tl b {
+        font-size: 2rem;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        margin: 6px 0 4px;
+      }
+      .tl b .dec {
+        color: var(--mute);
+        font-weight: 400;
+      }
+      .tl b.ok {
+        color: var(--ok);
+      }
+      .tl b.bad {
+        color: var(--bad);
+      }
+      .tl small {
+        display: inline-block;
+        background: var(--card);
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 0.75rem;
+      }
+
+      /* Chips und Umschalter */
+      .chips {
+        gap: 8px;
+      }
+      .chip {
+        background: var(--bg);
+        border: 0;
+        border-radius: 999px;
+        padding: 7px 16px;
+      }
+      .chip.on {
+        background: var(--acc);
+        color: var(--on, #fff);
+      }
+      .vbar {
+        border: 0;
+        padding: 4px;
+        background: var(--bg);
+        border-radius: 999px;
+        display: inline-flex;
+        margin-bottom: 14px;
+      }
+      .vt {
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 16px;
+      }
+      .vt.on {
+        background: var(--card);
+        box-shadow: 0 1px 3px rgba(20, 40, 30, 0.1);
+      }
+
+      /* Tabellen */
+      table {
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        border-bottom-color: var(--line);
+        padding: 10px 10px;
+      }
+      .kf,
+      .tk {
+        background: none;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .kf th,
+      .kf td,
+      .tk th,
+      .tk td {
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .kf th.ttl,
+      .tk th.tn {
+        background: var(--ttl);
+        color: var(--ttlon);
+        font-size: 0.95rem;
+        padding: 12px;
+      }
+      .kf .band {
+        background: var(--bg);
+        color: var(--mute);
+        font-weight: 600;
+      }
+      .kf .rs {
+        border-left: 1px solid var(--line);
+      }
+      .kf .ul {
+        border-bottom: 1px solid var(--ink);
+      }
+      .kf .dbl,
+      .tk .dbl {
+        border-top: 1px solid var(--ink);
+        border-bottom: 3px double var(--ink);
+      }
+      .tw {
+        border-radius: 16px;
+      }
+      .t > div {
+        border: 0;
+        border-radius: 18px;
+        background: var(--bg);
+        padding: 16px 18px;
+      }
+      .hbg {
+        gap: 18px;
+      }
+      details {
+        border-top-color: var(--line);
+      }
+      .md {
+        border-radius: 22px;
+        border: 0;
+      }
+      .chk.ok,
+      .chk.bad {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 10px 14px;
+      }
+
+      @media (max-width: 900px) {
+        body {
+          padding: 14px;
+        }
+        #nav {
+          position: static;
+          width: auto;
+          flex-direction: row;
+          flex-wrap: wrap;
+          margin-bottom: 16px;
+          padding: 10px;
+        }
+        .brand,
+        .navlab {
+          display: none;
+        }
+      }
+    </style>
     <style id="thstyle"></style>
   </head>
   <body>
     <div class="app">
       <nav id="nav">
+        <div class="brand"><i>₣</i>Finanzrechner</div>
+        <div class="navlab">Menü</div>
         <button class="nb on" data-v="bil" title="Bilanz und Erfolgsrechnung">
           <span class="ic">⚖</span
           ><span class="lb">Bilanz und Erfolgsrechnung</span>
@@ -815,6 +1156,7 @@
         <button class="nb" data-v="ex" title="Export">
           <span class="ic">⇩</span><span class="lb">Export</span>
         </button>
+        <div class="navlab">Einstellungen</div>
         <button class="nb" data-v="th" title="Farbthema">
           <span class="ic">◐</span><span class="lb">Farbthema</span>
         </button>
@@ -2379,24 +2721,24 @@
         {
           name: "Standard",
           light: {
-            bg: "#f3f4f6",
+            bg: "#f0f2f1",
             card: "#ffffff",
-            ink: "#1d2125",
-            mute: "#6b7280",
-            line: "#dfe2e6",
-            acc: "#2e7d5b",
-            ok: "#2e9a2e",
+            ink: "#111513",
+            mute: "#8a918d",
+            line: "#e8ebe9",
+            acc: "#3b7d69",
+            ok: "#1fb98a",
             bad: "#e53935",
-            ttl: "#8a8f94",
+            ttl: "#3b7d69",
           },
           dark: {
-            bg: "#111315",
-            card: "#1b1e22",
+            bg: "#0f1412",
+            card: "#18201c",
             ink: "#e8eaed",
             mute: "#9aa0a6",
-            line: "#33373d",
-            acc: "#2e7d5b",
-            ok: "#4cc24c",
+            line: "#27312c",
+            acc: "#aee033",
+            ok: "#4fd8a6",
             bad: "#ff6b66",
             ttl: "#4b5057",
           },
@@ -3142,7 +3484,7 @@
           "</span><b" +
           (c ? ' class="' + c + '"' : "") +
           ">" +
-          v +
+          String(v).replace(/([.,]\d{2})$/, '<span class="dec">$1</span>') +
           "</b><small>CHF</small></div>"
         );
       }
