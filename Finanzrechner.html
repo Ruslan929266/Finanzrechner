@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de-CH">
+<html lang="de">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -840,6 +840,9 @@
           0 1px 2px rgba(20, 40, 30, 0.04),
           0 6px 24px rgba(20, 40, 30, 0.04);
       }
+      :root[data-theme="dark"] section,
+      :root:not([data-theme="light"]) section {
+      }
       input,
       select {
         border-radius: 12px;
@@ -1151,7 +1154,7 @@
           <span class="ic">▤</span><span class="lb">Hauptbuch</span>
         </button>
         <button class="nb" data-v="ex" title="Export">
-          <span class="ic">⇩</span><span class="lb">Export</span>
+          <span class="ic">⇩</span><span class="lb">Export / Import</span>
         </button>
         <div class="navlab">Einstellungen</div>
         <button class="nb" data-v="th" title="Farbthema">
@@ -1330,7 +1333,7 @@
         </section>
 
         <section data-v="ex">
-          <h2>Export</h2>
+          <h2>Export / Import</h2>
           <p class="sub">
             Exportiere die Buchhaltung für einen Zeitraum: Journal, Saldenliste,
             Erfolgsrechnung (für den Zeitraum) und Bilanz (per Ende des
@@ -1351,6 +1354,28 @@
             <button class="pri" id="exgo">Exportieren</button>
           </div>
           <p class="sub" id="exmsg" role="status" style="margin: 8px 0 0"></p>
+          <hr
+            style="
+              border: 0;
+              border-top: 1px solid var(--line);
+              margin: 22px 0;
+            " />
+          <h2>Datensicherung &amp; Import</h2>
+          <p class="sub">
+            Sichere alle Daten (Buchungen, Konten, Laufzeiten, Farbthema) in
+            eine JSON-Datei und lade sie später oder auf einem anderen Gerät
+            wieder. Beim Import werden die aktuellen Daten ersetzt.
+          </p>
+          <div class="row">
+            <button id="bkgo">Alle Daten sichern (.json)</button>
+            <button class="pri" id="imgo">Daten importieren…</button>
+            <input
+              type="file"
+              id="imfile"
+              accept=".json,application/json"
+              hidden />
+          </div>
+          <p class="sub" id="immsg" role="status" style="margin: 8px 0 0"></p>
         </section>
 
         <section data-v="th">
@@ -3459,6 +3484,92 @@
         m.textContent = (await dl(fn, data))
           ? "Export bereit: " + fn
           : "Export abgebrochen.";
+      };
+
+      $("bkgo").onclick = async function () {
+        var d = new Date(),
+          fn =
+            "Finanzrechner_Backup_" +
+            d.getFullYear() +
+            "-" +
+            pad2(d.getMonth() + 1) +
+            "-" +
+            pad2(d.getDate()) +
+            ".json",
+          data = JSON.stringify(
+            {
+              app: "Finanzrechner",
+              version: 1,
+              S: S,
+              LZ: LZ,
+              LV: LV,
+              K: KONTEN,
+            },
+            null,
+            2,
+          );
+        $("immsg").textContent = (await dl(fn, data))
+          ? "Sicherung bereit: " + fn
+          : "Sicherung abgebrochen.";
+      };
+      $("imgo").onclick = function () {
+        $("imfile").value = "";
+        $("imfile").click();
+      };
+      $("imfile").onchange = function () {
+        var f = this.files[0],
+          m = $("immsg");
+        if (!f) return;
+        var r = new FileReader();
+        r.onerror = function () {
+          m.textContent = "Die Datei konnte nicht gelesen werden.";
+        };
+        r.onload = function () {
+          var v;
+          try {
+            v = JSON.parse(r.result);
+          } catch (e) {
+            m.textContent = "Das ist keine gültige JSON-Datei.";
+            return;
+          }
+          if (
+            !v ||
+            typeof v.S != "object" ||
+            !v.S ||
+            !Array.isArray(v.S.entries) ||
+            (v.K && !Array.isArray(v.K))
+          ) {
+            m.textContent =
+              "Diese Datei ist keine Finanzrechner-Sicherung (Buchungen fehlen). Berichts-Exporte lassen sich nicht importieren.";
+            return;
+          }
+          if (
+            !confirm(
+              "Import ersetzt alle aktuellen Daten (" +
+                S.entries.length +
+                " Buchungen) durch die Datei (" +
+                v.S.entries.length +
+                " Buchungen). Fortfahren?",
+            )
+          )
+            return;
+          try {
+            localStorage.setItem(
+              "fr1",
+              JSON.stringify({
+                S: v.S,
+                LZ: v.LZ || {},
+                LV: v.LV || {},
+                K: v.K,
+              }),
+            );
+          } catch (e) {
+            m.textContent = "Speichern im Browser nicht möglich.";
+            return;
+          }
+          location.reload();
+        };
+        r.readAsText(f);
       };
 
       function nz(x) {
